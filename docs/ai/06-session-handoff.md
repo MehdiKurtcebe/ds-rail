@@ -5,16 +5,16 @@
 ---
 
 ## Current Status
-- **Active Phase:** **M0 completed** — Git initialized, `.NET 11` Clean Architecture solution (`DsRail.slnx`) scaffolded, all 5 projects build (`0 warnings, 0 errors`), and `ArchitectureGuardTests` passes (`1/1`).
-- **Git Repository:** Initialized on `main`.
-- **Next Action:** Start **M1** — Domain `RailLine` geometry, map matching, core entities & value objects, and unit tests.
+- **Active Phase:** **M1 completed** — Pure `DsRail.Domain` geometry (`RailLine` loader, Haversine, `PositionAt`, ENU orthogonal map matching `Project` with hinted fallback, station/tunnel queries), core entities, enums, and value objects implemented; all 5 projects build (`0 warnings, 0 errors`) and all **15/15** xUnit tests pass.
+- **Git Repository:** Active on `main`.
+- **Next Action:** Start **M2** — Domain GPS outlier filter, `ClockSyncEstimator` (offset + drift), `TrainTracker` (live + 12.4 km tunnel `session_id` anchoring + uncertainty), and unit tests.
 
 ---
 
 ## Milestone Checklist
 
 - [x] **M0** — Git init, `.gitignore`, `.env.example`, `.NET 11` Clean Architecture solution (`Domain`, `Application`, `Infrastructure`, `Api`, `Domain.Tests`), `data/marmaray.json`
-- [ ] **M1** — Domain: `RailLine` geometry, map matching, entities & unit tests
+- [x] **M1** — Domain: `RailLine` geometry, map matching, entities & unit tests
 - [ ] **M2** — Domain: GPS outlier filter, `ClockSyncEstimator` (offset + drift), `TrainTracker` (live + 12.4 km tunnel `session_id` anchoring + uncertainty) & unit tests
 - [ ] **M3** — Domain: Speed-normalized impact detector, `-47.5 m` sensor localization, retroactive tunnel smoothing, spatial clustering, `passCount` & `confidence` & unit tests
 - [ ] **M4** — Application: MediatR CQRS commands/queries, exact REST DTOs, FluentValidation, persistence/notifier/auth interfaces
@@ -44,3 +44,4 @@
 ## Session Log
 - **2026-11-27:** Created universal cross-tool AI context (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.github/copilot-instructions.md`) and modular specifications (`docs/ai/01..06`).
 - **2026-11-28:** Completed **M0** — initialized Git repo (`main`), added `.gitignore`, `.env.example`, `global.json`, copied `data/marmaray.json`, created `DsRail.slnx` with `DsRail.Domain`, `DsRail.Application`, `DsRail.Infrastructure`, `DsRail.Api`, and `DsRail.Domain.Tests` (with `ArchitectureGuardTests`), verified full solution build and xUnit test pass.
+- **2026-11-28:** Completed **M1** — implemented `RailLine` (Marmaray JSON loader, Haversine, `PositionAt`, ENU map matching `Project`, station/tunnel lookup), core domain entities (`GpsTelemetryRecord`, `RailTelemetryRecord`, `RailDefect`, `DefectMeasurement`, `TrainStateSnapshot`, `User`, `RefreshToken`), value objects (`ClockSyncEstimate`, `TrainState`), and enums (`TravelDirection`, `PositionSource`), plus 14 new xUnit tests (15/15 passing).
