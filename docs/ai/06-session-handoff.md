@@ -5,9 +5,9 @@
 ---
 
 ## Current Status
-- **Active Phase:** **M4 completed** — `DsRail.Application` layer implemented with MediatR CQRS queries/commands, exact REST & SignalR contract DTOs, FluentValidation validators & `ValidationBehavior`, typed exceptions, and clean narrow ports (zero EF Core/ASP.NET dependencies); all 5 projects build (`0 warnings, 0 errors`) and all **29/29** tests pass.
+- **Active Phase:** **M5 completed** — `DsRail.Infrastructure` PostgreSQL + EF Core 11 persistence layer implemented (`AppDbContext`, snake_case entity configurations, unique/composite/partial indexes, `InitialCreate` migration, `AsNoTracking()` `MonitoringReadStore`, `TelemetryIngestionQueue`, and `TelemetryBatchWriterService` using per-batch `IServiceScopeFactory` + transactional `NpgsqlBatch` `ON CONFLICT DO NOTHING RETURNING id`); all 5 projects build (`0 warnings, 0 errors`) and all **29/29** tests pass.
 - **Git Repository:** Active on `main`.
-- **Next Action:** Start **M5** — `DsRail.Infrastructure` PostgreSQL + EF Core (`AppDbContext`, entity configurations, unique/query indexes, initial EF Core migration, and `Channel<T>`-backed idempotent batch telemetry writer).
+- **Next Action:** Start **M6** — `DsRail.Infrastructure` real-time telemetry processing service (wiring `TelemetryProcessingEngine` to DB upsert & `IMonitoringNotifier` throttled SignalR push) + JWT Access/Refresh Token authentication (`UserAuthStore`, `PasswordHasher`, `JwtTokenService`, optional demo user seeder).
 
 ---
 
@@ -18,7 +18,7 @@
 - [x] **M2** — Domain: GPS outlier filter, `ClockSyncEstimator` (offset + drift), `TrainTracker` (live + 12.4 km tunnel `session_id` anchoring + uncertainty) & unit tests
 - [x] **M3** — Domain: Speed-normalized impact detector, `-47.5 m` sensor localization, retroactive tunnel smoothing, spatial clustering, `passCount` & `confidence` & unit tests
 - [x] **M4** — Application: MediatR CQRS commands/queries, exact REST DTOs, FluentValidation, persistence/notifier/auth interfaces
-- [ ] **M5** — Infrastructure: EF Core + PostgreSQL schema, unique/query indexes, migrations, `Channel<T>` idempotent batch telemetry writer
+- [x] **M5** — Infrastructure: EF Core + PostgreSQL schema, unique/query indexes, migrations, `Channel<T>` idempotent batch telemetry writer
 - [ ] **M6** — Infrastructure: Real-time processing engine + JWT access/refresh token auth
 - [ ] **M7** — API: `/gps-telemetry` & `/feature-telemetry` hubs, `/hubs/monitoring` push hub, REST endpoints, OpenAPI, RFC 9457 ProblemDetails, Serilog, `/health/*`
 - [ ] **M8** — Frontend: React + TS + Vite + Leaflet + Tailwind + `i18next` (TR/EN), SignalR live updates (no polling), defect map/list/detail, Login/Register UI
@@ -48,3 +48,4 @@
 - **2026-11-28:** Completed **M2** — implemented `GpsFixProcessor` (perpendicular & kinematic outlier rejection, 3-fix consensus recovery, 1D Kalman filter, out-of-order backlog backfill, zero-phase 6-point Savitzky-Golay GPS speed), `ClockSyncEstimator` (Hann-windowed cross-covariance coarse-to-fine lag search with 5-point binomial RMS smoothing, Theil-Sen drift regression, online RMS-to-speed calibration), and `TrainTracker` (live GPS + 12.4 km tunnel dead-reckoning with `session_id` station anchoring & red-signal hold handling), plus 9 new xUnit tests (24/24 passing).
 - **2026-11-28:** Completed **M3** — implemented `ImpactDetector` (speed-normalized micro-RMS ratio, excess peak counts, cross-axis millisecond coincidence, ADC saturation), `TrajectoryResolver` (direct GPS interpolation + retroactive anchor-to-anchor normalized RMS speed integration across tunnels using `session_id` station anchors + `-47.5 m` Halkalı-side sensor offset), `DefectClusterer` (adaptive spatial clustering, stable UUID preservation, same-pass deduplication, direction-balanced inverse-variance centroids, calibrated confidence, bidirectional clock residual), and `TelemetryProcessingEngine`, plus 5 new unit/simulation tests (29/29 passing).
 - **2026-11-28:** Completed **M4** — implemented `DsRail.Application` with `MediatR 12.5.0` & `FluentValidation 11.11.0`, exact fixed REST & SignalR contract DTOs, narrow persistence/queue/realtime/auth ports, CQRS monitoring queries (`GetTrainState`, `GetDefects`, `GetDefectDetail`, `GetRailLine`, `GetSystemDiagnostics`), JWT auth commands/queries with refresh token rotation & reuse detection, `ValidationBehavior`, and telemetry ingestion validators.
+- **2026-11-28:** Completed **M5** — implemented `AppDbContext` (`Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0`), snake_case entity configurations with unique `(router_id, msg_id)` constraints, FKs, and partial impact-candidate index, generated `InitialCreate` EF Core migration, added `AsNoTracking()` `MonitoringReadStore`, bounded `Channel<T>` `TelemetryIngestionQueue`, and `TelemetryBatchWriterService` using per-batch scoped `DbContext` + transactional `NpgsqlBatch` `ON CONFLICT DO NOTHING RETURNING id`.
