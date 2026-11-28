@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DsRail.Domain/DsRail.Domain.csproj" />
+    <Project Path="src/DsRail.Application/DsRail.Application.csproj" />
+    <Project Path="src/DsRail.Infrastructure/DsRail.Infrastructure.csproj" />
+    <Project Path="src/DsRail.Api/DsRail.Api.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DsRail.Domain.Tests/DsRail.Domain.Tests.csproj" />
+  </Folder>
+</Solution>
