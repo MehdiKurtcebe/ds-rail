@@ -5,9 +5,9 @@
 ---
 
 ## Current Status
-- **Active Phase:** **M1 completed** — Pure `DsRail.Domain` geometry (`RailLine` loader, Haversine, `PositionAt`, ENU orthogonal map matching `Project` with hinted fallback, station/tunnel queries), core entities, enums, and value objects implemented; all 5 projects build (`0 warnings, 0 errors`) and all **15/15** xUnit tests pass.
+- **Active Phase:** **M2 completed** — Pure `DsRail.Domain` localization & synchronization engine implemented (`GpsFixProcessor`, `ClockSyncEstimator`, `TrainTracker`); all 5 projects build (`0 warnings, 0 errors`) and all **24/24** xUnit tests pass.
 - **Git Repository:** Active on `main`.
-- **Next Action:** Start **M2** — Domain GPS outlier filter, `ClockSyncEstimator` (offset + drift), `TrainTracker` (live + 12.4 km tunnel `session_id` anchoring + uncertainty), and unit tests.
+- **Next Action:** Start **M3** — Domain speed-normalized impact detector, `-47.5 m` sensor localization, retroactive normalized tunnel trajectory smoothing, spatial defect clustering, distinct `passCount`, and `confidence` scoring + unit tests.
 
 ---
 
@@ -15,7 +15,7 @@
 
 - [x] **M0** — Git init, `.gitignore`, `.env.example`, `.NET 11` Clean Architecture solution (`Domain`, `Application`, `Infrastructure`, `Api`, `Domain.Tests`), `data/marmaray.json`
 - [x] **M1** — Domain: `RailLine` geometry, map matching, entities & unit tests
-- [ ] **M2** — Domain: GPS outlier filter, `ClockSyncEstimator` (offset + drift), `TrainTracker` (live + 12.4 km tunnel `session_id` anchoring + uncertainty) & unit tests
+- [x] **M2** — Domain: GPS outlier filter, `ClockSyncEstimator` (offset + drift), `TrainTracker` (live + 12.4 km tunnel `session_id` anchoring + uncertainty) & unit tests
 - [ ] **M3** — Domain: Speed-normalized impact detector, `-47.5 m` sensor localization, retroactive tunnel smoothing, spatial clustering, `passCount` & `confidence` & unit tests
 - [ ] **M4** — Application: MediatR CQRS commands/queries, exact REST DTOs, FluentValidation, persistence/notifier/auth interfaces
 - [ ] **M5** — Infrastructure: EF Core + PostgreSQL schema, unique/query indexes, migrations, `Channel<T>` idempotent batch telemetry writer
@@ -45,3 +45,4 @@
 - **2026-11-27:** Created universal cross-tool AI context (`AGENTS.md`, `CLAUDE.md`, `.cursor/rules/project.mdc`, `.github/copilot-instructions.md`) and modular specifications (`docs/ai/01..06`).
 - **2026-11-28:** Completed **M0** — initialized Git repo (`main`), added `.gitignore`, `.env.example`, `global.json`, copied `data/marmaray.json`, created `DsRail.slnx` with `DsRail.Domain`, `DsRail.Application`, `DsRail.Infrastructure`, `DsRail.Api`, and `DsRail.Domain.Tests` (with `ArchitectureGuardTests`), verified full solution build and xUnit test pass.
 - **2026-11-28:** Completed **M1** — implemented `RailLine` (Marmaray JSON loader, Haversine, `PositionAt`, ENU map matching `Project`, station/tunnel lookup), core domain entities (`GpsTelemetryRecord`, `RailTelemetryRecord`, `RailDefect`, `DefectMeasurement`, `TrainStateSnapshot`, `User`, `RefreshToken`), value objects (`ClockSyncEstimate`, `TrainState`), and enums (`TravelDirection`, `PositionSource`), plus 14 new xUnit tests (15/15 passing).
+- **2026-11-28:** Completed **M2** — implemented `GpsFixProcessor` (perpendicular & kinematic outlier rejection, 3-fix consensus recovery, 1D Kalman filter, out-of-order backlog backfill, zero-phase 6-point Savitzky-Golay GPS speed), `ClockSyncEstimator` (Hann-windowed cross-covariance coarse-to-fine lag search with 5-point binomial RMS smoothing, Theil-Sen drift regression, online RMS-to-speed calibration), and `TrainTracker` (live GPS + 12.4 km tunnel dead-reckoning with `session_id` station anchoring & red-signal hold handling), plus 9 new xUnit tests (24/24 passing).
