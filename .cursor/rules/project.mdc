@@ -1,0 +1,21 @@
+---
+description: Core rules and context pointers for the DS Rail Monitoring System (.NET 11 Clean Architecture + React/TS)
+alwaysApply: true
+---
+
+Read and follow `AGENTS.md` at the repository root and the detailed specifications in `docs/ai/`:
+- `docs/ai/01-requirements.md` — Mandatory & bonus requirements, fixed API/SignalR contracts, grading weights.
+- `docs/ai/02-simulator-and-domain.md` — Simulator payloads, Marmaray line/tunnel geometry, field anomalies.
+- `docs/ai/03-architecture-and-data.md` — Clean Architecture layers, PostgreSQL/EF Core schema, DbContext lifetimes, batch ingestion, JWT auth, observability, Docker.
+- `docs/ai/04-algorithms.md` — Map matching, clock offset/drift sync, tunnel dead-reckoning & smoothing, defect detection & clustering.
+- `docs/ai/05-roadmap-and-conventions.md` — Milestones, Git commit discipline, coding & testing standards.
+- `docs/ai/06-session-handoff.md` — Live milestone checklist & cross-AI handoff state (read at start, update after each milestone).
+
+Non-negotiable guardrails:
+1. Never modify `ds-rail-simulator/` or `ds-rail-simulator.zip`.
+2. Never change routes/field names on `GET /api/train`, `GET /api/defects`, `GET /api/defects/{id}`, `/gps-telemetry`, or `/feature-telemetry`, and never block them behind mandatory JWT auth.
+3. Keep `DsRail.Domain` free of EF Core, ASP.NET, SignalR, or external library dependencies.
+4. Manage `DbContext` lifetimes consciously (never singleton/shared); batch telemetry writes via `Channel<T>`; use `.AsNoTracking()` for reads; propagate `CancellationToken`.
+5. Never use wall-clock `DateTime.UtcNow` for telemetry event ordering or physics (simulator supports up to 60x speed).
+6. Push live data to the React UI via SignalR — never poll REST endpoints.
+7. Keep Git commits small, incremental, and descriptive.
