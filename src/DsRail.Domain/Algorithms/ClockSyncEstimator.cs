@@ -45,9 +45,10 @@ public sealed class ClockSyncEstimator
     private const double WindowHopS = 120.0;
     private const int MinPairedSamples = 60;
     private const double MinSpeedStdDevMs = 2.5;
-    private const double MinCorrelation = 0.78;
-    private const double MinDriftSpanS = 600.0;
-    private const double MaxPlausibleDriftPpm = 500.0;
+    private const double MinCorrelation = 0.82;
+    private const double MinDriftSpanS = 900.0;
+    private const double MinDriftPairGapS = 600.0;
+    private const double MaxPlausibleDriftPpm = 150.0;
     private const double BufferRetentionMinutes = 45.0;
 
     private readonly List<RailRmsSample> _railSamples = [];
@@ -453,24 +454,37 @@ public sealed class ClockSyncEstimator
         }
 
         _lagAnchors.Sort((a, b) => a.WindowMidUtc.CompareTo(b.WindowMidUtc));
-        DateTime refUtc = _lagAnchors[0].WindowMidUtc;
-        double spanS = (_lagAnchors[^1].WindowMidUtc - refUtc).TotalSeconds;
+
+        // Filter out any extreme single-window lag outlier (> 1.2s from overall median) when >= 4 anchors exist
+        List<LagAnchor> cleanAnchors = _lagAnchors;
+        if (_lagAnchors.Count >= 4)
+        {
+            double overallMedian = Median(_lagAnchors.Select(a => a.LagSeconds).ToList());
+            List<LagAnchor> filtered = _lagAnchors.Where(a => Math.Abs(a.LagSeconds - overallMedian) <= 1.2).ToList();
+            if (filtered.Count >= 3)
+            {
+                cleanAnchors = filtered;
+            }
+        }
+
+        DateTime refUtc = cleanAnchors[0].WindowMidUtc;
+        double spanS = (cleanAnchors[^1].WindowMidUtc - refUtc).TotalSeconds;
 
         double driftPpm = 0.0;
         double offsetAtRefS;
 
-        if (_lagAnchors.Count >= 3 && spanS >= MinDriftSpanS)
+        if (cleanAnchors.Count >= 3 && spanS >= MinDriftSpanS)
         {
-            // Theil-Sen median pairwise slope: immune to individual noisy windows
+            // Theil-Sen median pairwise slope over pairs separated by >= 10 minutes
             List<double> slopesPpm = [];
-            for (int i = 0; i < _lagAnchors.Count; i++)
+            for (int i = 0; i < cleanAnchors.Count; i++)
             {
-                for (int j = i + 1; j < _lagAnchors.Count; j++)
+                for (int j = i + 1; j < cleanAnchors.Count; j++)
                 {
-                    double dt = (_lagAnchors[j].WindowMidUtc - _lagAnchors[i].WindowMidUtc).TotalSeconds;
-                    if (dt >= 300.0)
+                    double dt = (cleanAnchors[j].WindowMidUtc - cleanAnchors[i].WindowMidUtc).TotalSeconds;
+                    if (dt >= MinDriftPairGapS)
                     {
-                        double slope = (_lagAnchors[j].LagSeconds - _lagAnchors[i].LagSeconds) / dt;
+                        double slope = (cleanAnchors[j].LagSeconds - cleanAnchors[i].LagSeconds) / dt;
                         slopesPpm.Add(slope * 1_000_000.0);
                     }
                 }
@@ -482,18 +496,18 @@ public sealed class ClockSyncEstimator
             }
 
             double driftRate = driftPpm / 1_000_000.0;
-            List<double> intercepts = _lagAnchors
+            List<double> intercepts = cleanAnchors
                 .Select(a => a.LagSeconds - (driftRate * (a.WindowMidUtc - refUtc).TotalSeconds))
                 .ToList();
             offsetAtRefS = Median(intercepts);
         }
         else
         {
-            offsetAtRefS = Median(_lagAnchors.Select(a => a.LagSeconds).ToList());
+            offsetAtRefS = Median(cleanAnchors.Select(a => a.LagSeconds).ToList());
         }
 
-        double avgCorr = _lagAnchors.Average(a => a.Correlation);
-        double countFactor = 1.0 - Math.Exp(-0.45 * _lagAnchors.Count);
+        double avgCorr = cleanAnchors.Average(a => a.Correlation);
+        double countFactor = 1.0 - Math.Exp(-0.45 * cleanAnchors.Count);
         double confidence = Math.Clamp(avgCorr * (0.65 + (0.35 * countFactor)), 0.0, 0.99);
 
         CurrentEstimate = new ClockSyncEstimate(
@@ -501,7 +515,7 @@ public sealed class ClockSyncEstimator
             DriftPpm: driftPpm,
             ReferenceUtc: refUtc,
             Confidence: Math.Round(confidence, 3),
-            SampleCount: _lagAnchors.Count);
+            SampleCount: cleanAnchors.Count);
     }
 
     private void RecalibrateSpeedModel(IReadOnlyList<(DateTime MidUtc, double SpeedMs)> gpsSpeeds)
