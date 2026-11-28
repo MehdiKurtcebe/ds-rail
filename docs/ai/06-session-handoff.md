@@ -5,9 +5,9 @@
 ---
 
 ## Current Status
-- **Active Phase:** **M3 completed** — Entire pure `DsRail.Domain` algorithmic core is complete (`ImpactDetector`, `TrajectoryResolver`, `DefectClusterer`, `TelemetryProcessingEngine`); all 5 projects build (`0 warnings, 0 errors`) and all **29/29** xUnit tests pass (including a 4-pass Marmaray simulation detecting both open-air and 12.4 km Bosphorus Tunnel defects with metre-level precision and zero false positives).
+- **Active Phase:** **M4 completed** — `DsRail.Application` layer implemented with MediatR CQRS queries/commands, exact REST & SignalR contract DTOs, FluentValidation validators & `ValidationBehavior`, typed exceptions, and clean narrow ports (zero EF Core/ASP.NET dependencies); all 5 projects build (`0 warnings, 0 errors`) and all **29/29** tests pass.
 - **Git Repository:** Active on `main`.
-- **Next Action:** Start **M4** — `DsRail.Application` layer (MediatR CQRS commands/queries, exact REST contract DTOs, FluentValidation validators & pipeline behavior, persistence/realtime/auth interfaces).
+- **Next Action:** Start **M5** — `DsRail.Infrastructure` PostgreSQL + EF Core (`AppDbContext`, entity configurations, unique/query indexes, initial EF Core migration, and `Channel<T>`-backed idempotent batch telemetry writer).
 
 ---
 
@@ -17,7 +17,7 @@
 - [x] **M1** — Domain: `RailLine` geometry, map matching, entities & unit tests
 - [x] **M2** — Domain: GPS outlier filter, `ClockSyncEstimator` (offset + drift), `TrainTracker` (live + 12.4 km tunnel `session_id` anchoring + uncertainty) & unit tests
 - [x] **M3** — Domain: Speed-normalized impact detector, `-47.5 m` sensor localization, retroactive tunnel smoothing, spatial clustering, `passCount` & `confidence` & unit tests
-- [ ] **M4** — Application: MediatR CQRS commands/queries, exact REST DTOs, FluentValidation, persistence/notifier/auth interfaces
+- [x] **M4** — Application: MediatR CQRS commands/queries, exact REST DTOs, FluentValidation, persistence/notifier/auth interfaces
 - [ ] **M5** — Infrastructure: EF Core + PostgreSQL schema, unique/query indexes, migrations, `Channel<T>` idempotent batch telemetry writer
 - [ ] **M6** — Infrastructure: Real-time processing engine + JWT access/refresh token auth
 - [ ] **M7** — API: `/gps-telemetry` & `/feature-telemetry` hubs, `/hubs/monitoring` push hub, REST endpoints, OpenAPI, RFC 9457 ProblemDetails, Serilog, `/health/*`
@@ -47,3 +47,4 @@
 - **2026-11-28:** Completed **M1** — implemented `RailLine` (Marmaray JSON loader, Haversine, `PositionAt`, ENU map matching `Project`, station/tunnel lookup), core domain entities (`GpsTelemetryRecord`, `RailTelemetryRecord`, `RailDefect`, `DefectMeasurement`, `TrainStateSnapshot`, `User`, `RefreshToken`), value objects (`ClockSyncEstimate`, `TrainState`), and enums (`TravelDirection`, `PositionSource`), plus 14 new xUnit tests (15/15 passing).
 - **2026-11-28:** Completed **M2** — implemented `GpsFixProcessor` (perpendicular & kinematic outlier rejection, 3-fix consensus recovery, 1D Kalman filter, out-of-order backlog backfill, zero-phase 6-point Savitzky-Golay GPS speed), `ClockSyncEstimator` (Hann-windowed cross-covariance coarse-to-fine lag search with 5-point binomial RMS smoothing, Theil-Sen drift regression, online RMS-to-speed calibration), and `TrainTracker` (live GPS + 12.4 km tunnel dead-reckoning with `session_id` station anchoring & red-signal hold handling), plus 9 new xUnit tests (24/24 passing).
 - **2026-11-28:** Completed **M3** — implemented `ImpactDetector` (speed-normalized micro-RMS ratio, excess peak counts, cross-axis millisecond coincidence, ADC saturation), `TrajectoryResolver` (direct GPS interpolation + retroactive anchor-to-anchor normalized RMS speed integration across tunnels using `session_id` station anchors + `-47.5 m` Halkalı-side sensor offset), `DefectClusterer` (adaptive spatial clustering, stable UUID preservation, same-pass deduplication, direction-balanced inverse-variance centroids, calibrated confidence, bidirectional clock residual), and `TelemetryProcessingEngine`, plus 5 new unit/simulation tests (29/29 passing).
+- **2026-11-28:** Completed **M4** — implemented `DsRail.Application` with `MediatR 12.5.0` & `FluentValidation 11.11.0`, exact fixed REST & SignalR contract DTOs, narrow persistence/queue/realtime/auth ports, CQRS monitoring queries (`GetTrainState`, `GetDefects`, `GetDefectDetail`, `GetRailLine`, `GetSystemDiagnostics`), JWT auth commands/queries with refresh token rotation & reuse detection, `ValidationBehavior`, and telemetry ingestion validators.
