@@ -5,9 +5,9 @@
 ---
 
 ## Current Status
-- **Active Phase:** **M6 completed** — Real-time telemetry processing (`LiveTelemetryProcessor` bridging `TelemetryBatchWriterService` → `TelemetryProcessingEngine` → transactional DB upsert + throttled `IMonitoringNotifier` push), startup DB migration/seeder/bootstrapper (`DatabaseInitializerService`), and JWT access/refresh authentication (`Pbkdf2PasswordHasher`, `JwtTokenService`, `UserAuthStore`) implemented; all 5 projects build (`0 warnings, 0 errors`) and all **29/29** tests pass.
+- **Active Phase:** **M7 completed** — Entire `.NET 11` backend is complete! `DsRail.Api` exposes `/gps-telemetry` & `/feature-telemetry` SignalR hubs, `/hubs/monitoring` real-time UI push hub, fixed REST endpoints (`/api/train`, `/api/defects`, `/api/defects/{id}`), `/api/line`, `/api/diagnostics`, `/api/auth/*`, OpenAPI (`/openapi/v1.json`), RFC 9457 ProblemDetails `GlobalExceptionHandler`, Serilog structured logging, JWT Bearer middleware, and `/health`, `/health/live`, `/health/ready`; all 5 projects build (`0 warnings, 0 errors`) and all **29/29** tests pass.
 - **Git Repository:** Active on `main`.
-- **Next Action:** Start **M7** — `DsRail.Api` presentation layer (`/gps-telemetry` & `/feature-telemetry` SignalR hubs, `/hubs/monitoring` real-time UI push hub, fixed REST endpoints `/api/train`, `/api/defects`, `/api/defects/{id}`, `/api/line`, `/api/diagnostics`, `/api/auth/*`, OpenAPI, RFC 9457 ProblemDetails `IExceptionHandler`, Serilog structured logging, `/health/live` & `/health/ready`).
+- **Next Action:** Start **M8** — React + TypeScript (Vite) + Leaflet + Tailwind CSS + `i18next` (TR/EN) frontend web application with real-time SignalR updates (zero polling), live Marmaray map, defect list & detail panel with measurement history, diagnostics bar, and JWT login/register UI.
 
 ---
 
@@ -20,7 +20,7 @@
 - [x] **M4** — Application: MediatR CQRS commands/queries, exact REST DTOs, FluentValidation, persistence/notifier/auth interfaces
 - [x] **M5** — Infrastructure: EF Core + PostgreSQL schema, unique/query indexes, migrations, `Channel<T>` idempotent batch telemetry writer
 - [x] **M6** — Infrastructure: Real-time processing engine + JWT access/refresh token auth
-- [ ] **M7** — API: `/gps-telemetry` & `/feature-telemetry` hubs, `/hubs/monitoring` push hub, REST endpoints, OpenAPI, RFC 9457 ProblemDetails, Serilog, `/health/*`
+- [x] **M7** — API: `/gps-telemetry` & `/feature-telemetry` hubs, `/hubs/monitoring` push hub, REST endpoints, OpenAPI, RFC 9457 ProblemDetails, Serilog, `/health/*`
 - [ ] **M8** — Frontend: React + TS + Vite + Leaflet + Tailwind + `i18next` (TR/EN), SignalR live updates (no polling), defect map/list/detail, Login/Register UI
 - [ ] **M9** — Docker Compose (`postgres`, `api`, `web` + nginx proxy) & live simulator end-to-end verification (`--hiz 10` / `--hiz 20`)
 - [ ] **M10** — Comprehensive `README.md` (with Mermaid architecture diagram, technology rationales, design patterns, DbContext lifecycle explanation)
@@ -50,3 +50,4 @@
 - **2026-11-28:** Completed **M4** — implemented `DsRail.Application` with `MediatR 12.5.0` & `FluentValidation 11.11.0`, exact fixed REST & SignalR contract DTOs, narrow persistence/queue/realtime/auth ports, CQRS monitoring queries (`GetTrainState`, `GetDefects`, `GetDefectDetail`, `GetRailLine`, `GetSystemDiagnostics`), JWT auth commands/queries with refresh token rotation & reuse detection, `ValidationBehavior`, and telemetry ingestion validators.
 - **2026-11-28:** Completed **M5** — implemented `AppDbContext` (`Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0`), snake_case entity configurations with unique `(router_id, msg_id)` constraints, FKs, and partial impact-candidate index, generated `InitialCreate` EF Core migration, added `AsNoTracking()` `MonitoringReadStore`, bounded `Channel<T>` `TelemetryIngestionQueue`, and `TelemetryBatchWriterService` using per-batch scoped `DbContext` + transactional `NpgsqlBatch` `ON CONFLICT DO NOTHING RETURNING id`.
 - **2026-11-28:** Completed **M6** — implemented `LiveTelemetryProcessor` (serialized domain engine updates, execution-strategy-safe transactional DB sync for `train_state_snapshots`/`rail_defects`/`defect_measurements` with cascade-safe relocalization, throttled `IMonitoringNotifier` pushes, restart replay bootstrap), `DatabaseInitializerService` (auto-migrations with retry + optional demo user seeder), and JWT auth infrastructure (`Pbkdf2PasswordHasher`, `JwtTokenService`, `UserAuthStore`).
+- **2026-11-28:** Completed **M7** — implemented `DsRail.Api` (`GpsTelemetryHub` at `/gps-telemetry`, `FeatureTelemetryHub` at `/feature-telemetry`, `MonitoringHub` & `SignalRMonitoringNotifier` at `/hubs/monitoring`, `MonitoringEndpoints`, `AuthEndpoints`, RFC 9457 `GlobalExceptionHandler`, `DatabaseAndLineHealthCheck` at `/health/ready`, Serilog structured logging, JWT Bearer auth, and auto-generated OpenAPI at `/openapi/v1.json`).
