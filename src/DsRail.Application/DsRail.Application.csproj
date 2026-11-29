@@ -9,8 +9,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="FluentValidation" Version="11.11.0" />
-    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="11.11.0" />
+    <PackageReference Include="FluentValidation" Version="12.2.0" />
+    <PackageReference Include="FluentValidation.DependencyInjectionExtensions" Version="12.2.0" />
+    <!-- Intentionally pinned to 12.5.0 (final Apache-2.0 release); MediatR 13+ moved to commercial/RPL-1.5 dual license -->
     <PackageReference Include="MediatR" Version="12.5.0" />
   </ItemGroup>
 
