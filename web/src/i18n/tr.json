@@ -1,0 +1,102 @@
+{
+  "app": {
+    "title": "DS Rail İzleme Sistemi",
+    "subtitle": "Marmaray B1 (Halkalı ⇄ Gebze)"
+  },
+  "connection": {
+    "connected": "Canlı (SignalR)",
+    "connecting": "Bağlanıyor...",
+    "reconnecting": "Yeniden bağlanıyor...",
+    "disconnected": "Bağlantı kesik"
+  },
+  "train": {
+    "waiting": "Tren telemetrisi bekleniyor...",
+    "position": "Konum (Halkalı'dan)",
+    "speed": "Hız",
+    "direction": "Yön",
+    "source": "Konum Kaynağı",
+    "uncertainty": "Hata Payı",
+    "timestamp": "Simülasyon Saati (UTC)",
+    "sourceGps": "GPS",
+    "sourceEstimate": "Tahmin (GPS Yok)",
+    "follow": "Treni Takip Et",
+    "following": "Tren Takip Ediliyor"
+  },
+  "diagnostics": {
+    "clockSync": "Saat Senkronu",
+    "calibrated": "Kalibre",
+    "pending": "Bekleniyor",
+    "offset": "Sapma",
+    "drift": "Kayma",
+    "gpsCount": "GPS Kaydı",
+    "railCount": "Titreşim Kaydı",
+    "queue": "Kuyruk",
+    "candidates": "Aday"
+  },
+  "map": {
+    "legend": "Harita Gösterimi",
+    "track": "Marmaray Hattı",
+    "tunnel": "Tünel Kesimi",
+    "station": "İstasyon (43)",
+    "trainGps": "Tren (GPS)",
+    "trainEstimate": "Tren (Tahmin)",
+    "confidenceHigh": "Yüksek Güven (≥ %85)",
+    "confidenceMedium": "Orta Güven (%65–84)",
+    "confidenceLow": "Düşük Güven (< %65)",
+    "fitTrack": "Tüm Hattı Göster"
+  },
+  "defects": {
+    "title": "Tespit Edilen Ray Kusurları",
+    "empty": "Henüz doğrulanmış ray kusuru tespit edilmedi. Tek seferlik sahte darbeler filtrelenir; kusurlar en az 2 farklı geçişte onaylanır.",
+    "filterAll": "Tümü",
+    "filterHigh": "Yüksek (≥ %85)",
+    "filterMedium": "Orta+ (≥ %65)",
+    "sortChainage": "Km Sırası",
+    "sortConfidence": "Güven Sırası",
+    "passes": "{{count}} geçiş",
+    "confidence": "Güven",
+    "firstSeen": "İlk Görülme",
+    "lastSeen": "Son Görülme",
+    "chainage": "Hat Mesafesi",
+    "coordinates": "Koordinat",
+    "focusMap": "Haritada Odakla",
+    "close": "Kapat",
+    "detailTitle": "Kusur Ayrıntısı ve Ölçümler",
+    "loadingDetail": "Ölçümler yükleniyor...",
+    "measurementsCount": "Katkı Sağlayan Ölçümler ({{count}})",
+    "colTime": "Darbe Zamanı (UTC)",
+    "colDirection": "Yön",
+    "colSpeed": "Hız",
+    "colChainage": "Tahmini Km",
+    "colSource": "Kaynak",
+    "colPeakZ": "Peak Z",
+    "colMicroRms": "Micro RMS Z",
+    "colRmsZ": "RMS Z",
+    "colScore": "Skor",
+    "saturated": "Kırpılmış (32767)"
+  },
+  "auth": {
+    "signIn": "Giriş Yap",
+    "signOut": "Çıkış",
+    "register": "Kayıt Ol",
+    "loginTab": "Giriş Yap",
+    "registerTab": "Yeni Hesap",
+    "email": "E-posta",
+    "displayName": "Ad Soyad",
+    "password": "Parola",
+    "passwordHint": "En az 8 karakter, harf ve rakam içermelidir.",
+    "submitLogin": "Oturum Aç",
+    "submitRegister": "Hesap Oluştur",
+    "submitting": "İşleniyor...",
+    "signedInAs": "Oturum açık",
+    "modalSubtitle": "Operatör oturumu (JWT Access + Refresh Token rotasyonu)"
+  },
+  "common": {
+    "km": "km",
+    "m": "m",
+    "kmh": "km/sa",
+    "sec": "sn",
+    "ppm": "ppm",
+    "errorGeneric": "İşlem sırasında bir hata oluştu."
+  }
+}

@@ -1,0 +1,102 @@
+{
+  "app": {
+    "title": "DS Rail Monitoring System",
+    "subtitle": "Marmaray B1 (Halkalı ⇄ Gebze)"
+  },
+  "connection": {
+    "connected": "Live (SignalR)",
+    "connecting": "Connecting...",
+    "reconnecting": "Reconnecting...",
+    "disconnected": "Disconnected"
+  },
+  "train": {
+    "waiting": "Waiting for train telemetry...",
+    "position": "Chainage (from Halkalı)",
+    "speed": "Speed",
+    "direction": "Direction",
+    "source": "Position Source",
+    "uncertainty": "Uncertainty",
+    "timestamp": "Simulation Time (UTC)",
+    "sourceGps": "GPS",
+    "sourceEstimate": "Estimate (No GPS)",
+    "follow": "Follow Train",
+    "following": "Following Train"
+  },
+  "diagnostics": {
+    "clockSync": "Clock Sync",
+    "calibrated": "Calibrated",
+    "pending": "Pending",
+    "offset": "Offset",
+    "drift": "Drift",
+    "gpsCount": "GPS Records",
+    "railCount": "Rail Records",
+    "queue": "Queue",
+    "candidates": "Candidates"
+  },
+  "map": {
+    "legend": "Map Legend",
+    "track": "Marmaray Track",
+    "tunnel": "Tunnel Section",
+    "station": "Station (43)",
+    "trainGps": "Train (GPS)",
+    "trainEstimate": "Train (Estimate)",
+    "confidenceHigh": "High Confidence (≥ 85%)",
+    "confidenceMedium": "Medium Confidence (65–84%)",
+    "confidenceLow": "Low Confidence (< 65%)",
+    "fitTrack": "Fit Full Line"
+  },
+  "defects": {
+    "title": "Detected Rail Defects",
+    "empty": "No confirmed rail defects yet. One-off spurious impacts are filtered out; defects are confirmed after at least 2 distinct passes.",
+    "filterAll": "All",
+    "filterHigh": "High (≥ 85%)",
+    "filterMedium": "Med+ (≥ 65%)",
+    "sortChainage": "By Chainage",
+    "sortConfidence": "By Confidence",
+    "passes": "{{count}} passes",
+    "confidence": "Confidence",
+    "firstSeen": "First Seen",
+    "lastSeen": "Last Seen",
+    "chainage": "Chainage",
+    "coordinates": "Coordinates",
+    "focusMap": "Focus on Map",
+    "close": "Close",
+    "detailTitle": "Defect Details & Measurements",
+    "loadingDetail": "Loading measurements...",
+    "measurementsCount": "Contributing Measurements ({{count}})",
+    "colTime": "Impact Time (UTC)",
+    "colDirection": "Direction",
+    "colSpeed": "Speed",
+    "colChainage": "Est. Chainage",
+    "colSource": "Source",
+    "colPeakZ": "Peak Z",
+    "colMicroRms": "Micro RMS Z",
+    "colRmsZ": "RMS Z",
+    "colScore": "Score",
+    "saturated": "Clipped (32767)"
+  },
+  "auth": {
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "register": "Register",
+    "loginTab": "Sign In",
+    "registerTab": "Create Account",
+    "email": "Email",
+    "displayName": "Display Name",
+    "password": "Password",
+    "passwordHint": "At least 8 characters with letters and digits.",
+    "submitLogin": "Sign In",
+    "submitRegister": "Create Account",
+    "submitting": "Processing...",
+    "signedInAs": "Signed in",
+    "modalSubtitle": "Operator session (JWT Access + Refresh Token rotation)"
+  },
+  "common": {
+    "km": "km",
+    "m": "m",
+    "kmh": "km/h",
+    "sec": "s",
+    "ppm": "ppm",
+    "errorGeneric": "An error occurred while processing the request."
+  }
+}
