@@ -1,0 +1,32 @@
+# Git & IDE
+.git
+.gitignore
+.vs
+.vscode
+.idea
+*.user
+*.suo
+
+# Build artifacts
+**/bin
+**/obj
+TestResults
+artifacts
+
+# Frontend & simulator (excluded from API build context)
+web
+ds-rail-simulator
+ds-rail-simulator.zip
+*.pdf
+docs
+README.md
+AGENTS.md
+CLAUDE.md
+.cursor
+.github
+
+# Local secrets & logs
+.env
+.env.*
+logs
+*.log
