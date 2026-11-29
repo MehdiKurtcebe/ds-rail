@@ -38,6 +38,10 @@ The specification explicitly states:
 
 ## 3. Coding Conventions
 
+### Dependency & Package Management
+- **Never guess versions from training data:** Whenever adding or upgrading any NuGet, npm, or Docker dependency, query the official package registry (`npm view <pkg> version`, `npm outdated`, `dotnet package search`, etc.) and install the **latest compatible stable version** (avoid prerelease tags unless explicitly required).
+- When upgrading major versions or adopting new library APIs, verify breaking changes against current official documentation (e.g., via Context7 MCP).
+
 ### Backend (.NET 11 / C#)
 - Enable `<Nullable>enable</Nullable>`, `<ImplicitUsings>enable</ImplicitUsings>`, `<TreatWarningsAsErrors>true</TreatWarningsAsErrors>` across all projects.
 - Prefer `sealed` classes and `record` types for DTOs and value objects.

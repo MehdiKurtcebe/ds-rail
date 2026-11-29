@@ -123,7 +123,8 @@ Read the relevant document before working on a task:
 ## 6. AI Working Protocol
 
 1. **Before coding:** Read `docs/ai/06-session-handoff.md`, the relevant `docs/ai/01..05` file(s), and check `git status` / `git log -n 5` to understand current progress.
-2. **Keep algorithms principled:** Solve the physical/statistical telemetry problem generically — never hardcode simulator seeds or magic cheat heuristics.
-3. **Verify every milestone:** Run `dotnet build`, `dotnet test`, frontend `npm run build`, and live end-to-end validation with `ds-rail-simulator` (e.g. `--hiz 10` or `--hiz 30`) and `docker compose up`.
-4. **Maintain context:** Update `docs/ai/06-session-handoff.md` after finishing each milestone; if you change a schema, API shape, port, or architectural decision, update the corresponding `docs/ai/*.md` file and `README.md`.
-5. **Commit incrementally:** Stage and commit cohesive, well-scoped changes with clear messages (Conventional Commits style: `feat(domain): ...`, `feat(api): ...`, `test(domain): ...`).
+2. **Never guess dependency versions:** Do **not** rely on training data when adding or upgrading packages (NuGet, npm, Docker images, etc.). Always query the official package manager/registry (`npm view` / `npm outdated`, `dotnet package search` / NuGet, official container registries) and choose the **latest compatible stable version**. Consult up-to-date documentation (e.g., via Context7 MCP when available) for migration or API changes.
+3. **Keep algorithms principled:** Solve the physical/statistical telemetry problem generically — never hardcode simulator seeds or magic cheat heuristics.
+4. **Verify every milestone:** Run `dotnet build`, `dotnet test`, frontend `npm run build`, and live end-to-end validation with `ds-rail-simulator` (e.g. `--hiz 10` or `--hiz 30`) and `docker compose up`.
+5. **Maintain context:** Update `docs/ai/06-session-handoff.md` after finishing each milestone; if you change a schema, API shape, port, or architectural decision, update the corresponding `docs/ai/*.md` file and `README.md`.
+6. **Commit incrementally:** Stage and commit cohesive, well-scoped changes with clear messages (Conventional Commits style: `feat(domain): ...`, `feat(api): ...`, `test(domain): ...`).
