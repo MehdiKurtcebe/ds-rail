@@ -5,12 +5,23 @@ import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
-    rollupOptions: {
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          'vendor-leaflet': ['leaflet', 'react-leaflet'],
-          'vendor-signalr': ['@microsoft/signalr'],
-          'vendor-i18n': ['i18next', 'react-i18next', 'lucide-react'],
+        codeSplitting: {
+          groups: [
+            {
+              name: 'vendor-leaflet',
+              test: /node_modules[\\/](leaflet|react-leaflet|@react-leaflet)/,
+            },
+            {
+              name: 'vendor-signalr',
+              test: /node_modules[\\/]@microsoft[\\/]signalr/,
+            },
+            {
+              name: 'vendor-i18n',
+              test: /node_modules[\\/](i18next|react-i18next|lucide-react)/,
+            },
+          ],
         },
       },
     },
