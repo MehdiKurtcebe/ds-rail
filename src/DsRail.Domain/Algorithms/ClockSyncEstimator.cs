@@ -104,7 +104,7 @@ public sealed class ClockSyncEstimator
 
         DateTime gpsStart = gpsMidpointSpeeds[0].MidUtc;
         DateTime gpsEnd = gpsMidpointSpeeds[^1].MidUtc;
-        if ((gpsEnd - gpsStart).TotalSeconds < 60.0)
+        if ((gpsEnd - gpsStart).TotalSeconds < 120.0)
         {
             return false;
         }
@@ -228,6 +228,7 @@ public sealed class ClockSyncEstimator
         // Hann tapering eliminates window-edge phase beating, and maximizing covariance (rather than
         // Pearson r with a lag-dependent denominator) eliminates the half-integer interpolation variance bias.
         int coarseSteps = (int)Math.Round((MaxLagS - MinLagS) / CoarseLagStepS) + 1;
+        int coarseBestIdx = -1;
         double coarseBestLag = 0.0;
         double coarseBestCov = double.NegativeInfinity;
         double coarseBestCorr = double.NegativeInfinity;
@@ -241,10 +242,12 @@ public sealed class ClockSyncEstimator
                 coarseBestCov = cov;
                 coarseBestCorr = corr;
                 coarseBestLag = tau;
+                coarseBestIdx = k;
             }
         }
 
-        if (coarseBestCorr < MinCorrelation - 0.05)
+        // Reject boundary ramps (a true clock offset inside (-10s, +10s) must form an interior peak)
+        if (coarseBestIdx <= 0 || coarseBestIdx >= coarseSteps - 1 || coarseBestCorr < MinCorrelation - 0.05)
         {
             return false;
         }
@@ -276,14 +279,13 @@ public sealed class ClockSyncEstimator
             }
         }
 
-        if (bestIdx < 0 || corrs[bestIdx] < MinCorrelation)
+        if (bestIdx <= 0 || bestIdx >= fineSteps - 1 || corrs[bestIdx] < MinCorrelation || covs[bestIdx] <= 0.0)
         {
             return false;
         }
 
         double refinedLag = lags[bestIdx];
-        if (bestIdx > 0 && bestIdx < fineSteps - 1 &&
-            double.IsFinite(covs[bestIdx - 1]) &&
+        if (double.IsFinite(covs[bestIdx - 1]) &&
             double.IsFinite(covs[bestIdx + 1]))
         {
             double yPrev = covs[bestIdx - 1];
@@ -295,6 +297,11 @@ public sealed class ClockSyncEstimator
                 double delta = Math.Clamp(0.5 * (yPrev - yNext) / denom, -0.5, 0.5);
                 refinedLag += delta * FineLagStepS;
             }
+        }
+
+        if (refinedLag <= MinLagS + 0.25 || refinedLag >= MaxLagS - 0.25)
+        {
+            return false;
         }
 
         DateTime midUtc = windowGps[0].MidUtc.AddSeconds((windowGps[^1].MidUtc - windowGps[0].MidUtc).TotalSeconds * 0.5);
@@ -455,13 +462,14 @@ public sealed class ClockSyncEstimator
 
         _lagAnchors.Sort((a, b) => a.WindowMidUtc.CompareTo(b.WindowMidUtc));
 
-        // Filter out any extreme single-window lag outlier (> 1.2s from overall median) when >= 4 anchors exist
+        // Filter out single-window lag outliers (> 0.55s from overall median) when >= 3 anchors exist
         List<LagAnchor> cleanAnchors = _lagAnchors;
-        if (_lagAnchors.Count >= 4)
+        if (_lagAnchors.Count >= 3)
         {
             double overallMedian = Median(_lagAnchors.Select(a => a.LagSeconds).ToList());
-            List<LagAnchor> filtered = _lagAnchors.Where(a => Math.Abs(a.LagSeconds - overallMedian) <= 1.2).ToList();
-            if (filtered.Count >= 3)
+            List<LagAnchor> filtered = _lagAnchors.Where(a => Math.Abs(a.LagSeconds - overallMedian) <= 0.55).ToList();
+            int minKeep = _lagAnchors.Count == 3 ? 2 : 3;
+            if (filtered.Count >= minKeep)
             {
                 cleanAnchors = filtered;
             }

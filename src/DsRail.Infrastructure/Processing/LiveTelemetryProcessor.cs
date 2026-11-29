@@ -33,6 +33,7 @@ public sealed class LiveTelemetryProcessor(
 
     private readonly TelemetryProcessingEngine _engine = new(railLineProvider.Line);
     private readonly SemaphoreSlim _gate = new(1, 1);
+    private readonly SemaphoreSlim _persistGate = new(1, 1);
     private readonly HashSet<long> _flaggedImpactRecordIds = [];
 
     private long _gpsRecordsIngested;
@@ -234,31 +235,42 @@ public sealed class LiveTelemetryProcessor(
         await _gate.WaitAsync(cancellationToken);
         try
         {
-            foreach (GpsTelemetryRecord g in gpsRecords)
+            // Merge-interleave GPS and RAIL records chronologically so ClockSyncEstimator and TrainTracker
+            // see the exact same sliding-window timeline as during live ingestion.
+            int gi = 0;
+            int ri = 0;
+            while (gi < gpsRecords.Count || ri < railRecords.Count)
             {
-                _engine.ProcessGps(new GpsObservation(g.RecordedAtUtc, g.Lat, g.Lon, g.Route));
-            }
+                bool takeGps = ri >= railRecords.Count ||
+                    (gi < gpsRecords.Count && gpsRecords[gi].RecordedAtUtc <= railRecords[ri].SensorTsUtc);
 
-            foreach (RailTelemetryRecord r in railRecords)
-            {
-                _engine.ProcessRail(new RailSignalInput(
-                    RailRecordId: r.Id,
-                    SensorTsUtc: r.SensorTsUtc,
-                    SessionId: r.SessionId,
-                    Sequence: r.Sequence,
-                    RmsX: r.RmsX,
-                    RmsY: r.RmsY,
-                    RmsZ: r.RmsZ,
-                    MaxMicroRmsX: r.MaxMicroRmsX,
-                    MaxMicroRmsY: r.MaxMicroRmsY,
-                    MaxMicroRmsZ: r.MaxMicroRmsZ,
-                    PeakRawX: r.PeakRawX,
-                    PeakRawY: r.PeakRawY,
-                    PeakRawZ: r.PeakRawZ,
-                    PeakOffsetX: r.PeakOffsetX,
-                    PeakOffsetY: r.PeakOffsetY,
-                    PeakOffsetZ: r.PeakOffsetZ,
-                    Flags: r.Flags));
+                if (takeGps)
+                {
+                    GpsTelemetryRecord g = gpsRecords[gi++];
+                    _engine.ProcessGps(new GpsObservation(g.RecordedAtUtc, g.Lat, g.Lon, g.Route));
+                }
+                else
+                {
+                    RailTelemetryRecord r = railRecords[ri++];
+                    _engine.ProcessRail(new RailSignalInput(
+                        RailRecordId: r.Id,
+                        SensorTsUtc: r.SensorTsUtc,
+                        SessionId: r.SessionId,
+                        Sequence: r.Sequence,
+                        RmsX: r.RmsX,
+                        RmsY: r.RmsY,
+                        RmsZ: r.RmsZ,
+                        MaxMicroRmsX: r.MaxMicroRmsX,
+                        MaxMicroRmsY: r.MaxMicroRmsY,
+                        MaxMicroRmsZ: r.MaxMicroRmsZ,
+                        PeakRawX: r.PeakRawX,
+                        PeakRawY: r.PeakRawY,
+                        PeakRawZ: r.PeakRawZ,
+                        PeakOffsetX: r.PeakOffsetX,
+                        PeakOffsetY: r.PeakOffsetY,
+                        PeakOffsetZ: r.PeakOffsetZ,
+                        Flags: r.Flags));
+                }
             }
 
             _engine.ForceRecluster();
@@ -350,42 +362,71 @@ public sealed class LiveTelemetryProcessor(
         DateTime nowWallUtc,
         CancellationToken cancellationToken)
     {
-        await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
-        AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-
-        Microsoft.EntityFrameworkCore.Storage.IExecutionStrategy strategy = db.Database.CreateExecutionStrategy();
-        await strategy.ExecuteAsync(async () =>
+        await _persistGate.WaitAsync(cancellationToken);
+        try
         {
-            await using Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction tx =
-                await db.Database.BeginTransactionAsync(cancellationToken);
-
-            if (trainState is not null)
+            // Refresh latest derived snapshots under the fast in-memory gate so an earlier batch
+            // can never overwrite a newer cluster or train state in PostgreSQL.
+            await _gate.WaitAsync(cancellationToken);
+            try
             {
-                TrainStateSnapshot? snapshot = await db.TrainStateSnapshots
-                    .FirstOrDefaultAsync(x => x.Id == TrainStateSnapshot.ActiveKey, cancellationToken);
-
-                if (snapshot is null)
+                if (trainState is not null && _engine.CurrentTrainState is not null)
                 {
-                    db.TrainStateSnapshots.Add(new TrainStateSnapshot(
-                        TrainStateSnapshot.ActiveKey,
-                        trainState,
-                        clockSync,
-                        nowWallUtc));
+                    trainState = _engine.CurrentTrainState;
+                    clockSync = _engine.CurrentClockSync;
                 }
-                else
+
+                if (clusters is not null)
                 {
-                    snapshot.Apply(trainState, clockSync, nowWallUtc);
+                    clusters = _engine.AllClusters;
                 }
             }
-
-            if (clusters is not null)
+            finally
             {
-                await SyncDefectClustersAsync(db, clusters, nowWallUtc, cancellationToken);
+                _gate.Release();
             }
 
-            await db.SaveChangesAsync(cancellationToken);
-            await tx.CommitAsync(cancellationToken);
-        });
+            await using AsyncServiceScope scope = scopeFactory.CreateAsyncScope();
+            AppDbContext db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+
+            Microsoft.EntityFrameworkCore.Storage.IExecutionStrategy strategy = db.Database.CreateExecutionStrategy();
+            await strategy.ExecuteAsync(async () =>
+            {
+                await using Microsoft.EntityFrameworkCore.Storage.IDbContextTransaction tx =
+                    await db.Database.BeginTransactionAsync(cancellationToken);
+
+                if (trainState is not null)
+                {
+                    TrainStateSnapshot? snapshot = await db.TrainStateSnapshots
+                        .FirstOrDefaultAsync(x => x.Id == TrainStateSnapshot.ActiveKey, cancellationToken);
+
+                    if (snapshot is null)
+                    {
+                        db.TrainStateSnapshots.Add(new TrainStateSnapshot(
+                            TrainStateSnapshot.ActiveKey,
+                            trainState,
+                            clockSync,
+                            nowWallUtc));
+                    }
+                    else
+                    {
+                        snapshot.Apply(trainState, clockSync, nowWallUtc);
+                    }
+                }
+
+                if (clusters is not null)
+                {
+                    await SyncDefectClustersAsync(db, clusters, nowWallUtc, cancellationToken);
+                }
+
+                await db.SaveChangesAsync(cancellationToken);
+                await tx.CommitAsync(cancellationToken);
+            });
+        }
+        finally
+        {
+            _persistGate.Release();
+        }
     }
 
     private async Task SyncDefectClustersAsync(
@@ -438,10 +479,16 @@ public sealed class LiveTelemetryProcessor(
         }
 
         // Step 2: Upsert / relocalize measurements pointing to active defect clusters
+        HashSet<long> seenRailRecordIds = [];
         foreach (ClusteredDefect cluster in clusters)
         {
             foreach (ClusteredMeasurement m in cluster.Measurements)
             {
+                if (!seenRailRecordIds.Add(m.RailRecordId))
+                {
+                    continue;
+                }
+
                 if (_flaggedImpactRecordIds.Add(m.RailRecordId))
                 {
                     newlyFlaggedRailIds.Add(m.RailRecordId);
@@ -504,5 +551,9 @@ public sealed class LiveTelemetryProcessor(
         }
     }
 
-    public void Dispose() => _gate.Dispose();
+    public void Dispose()
+    {
+        _gate.Dispose();
+        _persistGate.Dispose();
+    }
 }
