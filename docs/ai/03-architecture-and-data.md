@@ -207,15 +207,15 @@ Never use `setInterval` / REST polling in React.
 ## 7. Docker Compose Topology
 
 `docker-compose.yml` defines 3 services on a shared bridge network:
-1. **`postgres`** (`postgres:17-alpine`)
-   - Healthcheck via `pg_isready`.
-   - Named volume for persistence.
+1. **`postgres`** (`postgres:19-alpine`)
+   - Healthcheck via `pg_isready -h 127.0.0.1`.
+   - Named volume mounted at `/var/lib/postgresql` (PostgreSQL 18+/19 versioned `PGDATA=/var/lib/postgresql/19/docker` layout).
    - Credentials from environment variables (with safe dev defaults in `.env` / compose).
 2. **`api`** (multi-stage Dockerfile using `mcr.microsoft.com/dotnet/sdk:11.0` → `mcr.microsoft.com/dotnet/aspnet:11.0`)
    - Exposes `5080:8080` so simulator connects directly to `http://localhost:5080`.
    - Applies EF Core migrations automatically on startup (`Database.MigrateAsync()` with retry on startup).
    - Depends on `postgres` (`condition: service_healthy`).
    - Mounts/copies `data/marmaray.json`.
-3. **`web`** (multi-stage Dockerfile: `node:22-alpine` Vite build → `nginx:alpine`)
+3. **`web`** (multi-stage Dockerfile: `node:26-alpine` Vite build → `nginx:stable-alpine`)
    - Exposes `3000:80` (or `8080:80` — document clearly in README).
    - Nginx serves SPA static assets (`try_files $uri /index.html`) AND reverse-proxies `/api/*` and `/hubs/*` (with WebSocket upgrade headers!) to `http://api:8080`, eliminating CORS issues in Docker!

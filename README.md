@@ -42,11 +42,11 @@ docker compose up --build
 | **Backend API & Simülatör Hub'ları** | `http://localhost:5080` | REST API, `/gps-telemetry`, `/feature-telemetry`, `/hubs/monitoring` |
 | **OpenAPI 3.2 Şeması** | `http://localhost:5080/openapi/v1.json` | Otomatik üretilen REST API dokümantasyonu |
 | **Health Checks** | `http://localhost:5080/health/live`<br>`http://localhost:5080/health/ready` | Süreç canlılığı ve PostgreSQL + `marmaray.json` hazırlık kontrolü |
-| **PostgreSQL 17** | `localhost:5432` | Kalıcı telemetri ve ray kusuru veritabanı |
+| **PostgreSQL 19** | `localhost:5432` | Kalıcı telemetri ve ray kusuru veritabanı |
 
-### Simülatörü Bağlama (Orijinal, Değiştirilmemiş Simülatör)
+### Simülatörü Bağlama
 
-Sistem `healthy` duruma geçtikten sonra yeni bir terminalde orijinal simülatörü başlatın:
+Sistem `healthy` duruma geçtikten sonra yeni bir terminalde simülatörü başlatın:
 
 ```bash
 # Gerçek zamanlı (1x)
@@ -89,7 +89,7 @@ flowchart TB
         Domain["DsRail.Domain<br/>Entities · Value Objects · Marmaray RailLine Geometry<br/>GPS Filter · ClockSyncEstimator · TrainTracker · ImpactDetector<br/>TrajectoryResolver · DefectClusterer · TelemetryProcessingEngine<br/>(ZERO external NuGet dependencies)"]
     end
 
-    PG[("PostgreSQL 17<br/>7 Snake-Case Tables<br/>13 Indexes · 3 FKs")]
+    PG[("PostgreSQL 19<br/>7 Snake-Case Tables<br/>13 Indexes · 3 FKs")]
     Tests["DsRail.Domain.Tests (xUnit)<br/>29 Pure Unit & Multi-Pass Simulation Tests<br/>(No DB / No Network)"]
 
     Sim -- "SignalR /gps-telemetry & /feature-telemetry" --> Api
@@ -110,7 +110,7 @@ sequenceDiagram
     participant Hub as SignalR Hubs<br/>(/gps-telemetry & /feature-telemetry)
     participant Ch as TelemetryIngestionQueue<br/>(Bounded Channels, cap=50k)
     participant Writer as TelemetryBatchWriterService<br/>(BackgroundService)
-    participant PG as PostgreSQL 17
+    participant PG as PostgreSQL 19
     participant Proc as LiveTelemetryProcessor<br/>+ TelemetryProcessingEngine
     participant UIHub as MonitoringHub<br/>(/hubs/monitoring)
     participant Web as React Web UI
@@ -163,7 +163,7 @@ sequenceDiagram
 |---|---|---|
 | **Runtime & Web Framework** | **.NET 11 (`net11.0`)**, ASP.NET Core Minimal APIs | Simülatörle aynı modern LTS/güncel .NET 11 ekosistemi; Minimal API'ler düşük bellek ayak izi, yüksek throughput ve yerleşik OpenAPI (`Microsoft.AspNetCore.OpenApi 11.0.0`) entegrasyonu sağlar. |
 | **Gerçek Zamanlı İletişim** | **ASP.NET Core SignalR** & **`@microsoft/signalr 11.0.0`** | Simülatörün DsXr v2 SignalR sözleşmesiyle doğrudan uyumludur; aynı altyapı `/hubs/monitoring` üzerinden web arayüzüne REST polling olmadan gerçek zamanlı push akışı sağlar. |
-| **Veritabanı & ORM** | **PostgreSQL 17 (`postgres:17-alpine`)** + **EF Core 11 (`Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0`)** | Zaman serisi telemetri kayıtları için güçlü indeksleme (B-Tree, bileşik, kısmi `WHERE` indeksleri), yerleşik `timestamptz` desteği, `INSERT ... ON CONFLICT DO NOTHING RETURNING id` atomik idempotency ve güvenli EF Core migration yönetimi sunar. |
+| **Veritabanı & ORM** | **PostgreSQL 19 (`postgres:19-alpine`)** + **EF Core 11 (`Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0`)** | Zaman serisi telemetri kayıtları için güçlü indeksleme (B-Tree, bileşik, kısmi `WHERE` indeksleri), yerleşik `timestamptz` desteği, `INSERT ... ON CONFLICT DO NOTHING RETURNING id` atomik idempotency ve güvenli EF Core migration yönetimi sunar. |
 | **CQRS & Mediator** | **MediatR `12.5.0`** | HTTP uçlarını ince tutup okuma/yazma akışlarını handler'lara ayırır ve `ValidationBehavior` ile çapraz doğrulama hattı sunar. *(Lisans Notu: `12.5.0`, MediatR'ın son açık kaynak `Apache-2.0` sürümü olduğu için kasıtlı olarak sabitlenmiştir; `13.0.0–15.0.0` ticari / RPL-1.5 lisans anahtarı gerektirir.)* |
 | **Doğrulama (Validation)** | **FluentValidation `12.2.0`** | Hem CQRS isteklerini (`ValidationBehavior`) hem de SignalR telemetri zarflarını bildirimci, okunabilir ve test edilebilir kurallarla doğrular; hatalar otomatik olarak RFC 9457 `ValidationProblemDetails` yanıtına dönüşür. |
 | **Gözlemlenebilirlik** | **Serilog `11.0.0`** + **ASP.NET Core Health Checks** | Yapılandırılmış (structured) log çıktısı, `/health` gürültüsünü bastıran özelleştirilmiş istek loglama seviyeleri ve Docker/orkestrasyon için `/health/live` & `/health/ready` uçları sağlar. |
@@ -324,15 +324,6 @@ Test kapsamı (`tests/DsRail.Domain.Tests/`):
 - `ClockSyncEstimatorTests`: Bilinen offset + ppm kayma geri kazanımı ve RMS→hız kalibrasyonu.
 - `TrainTrackerTests`: GPS kesintisi dead-reckoning, 12,4 km Boğaz tüneli `session_id` istasyon çapalama, kırmızı sinyal beklemesi ve `uncertaintyM` büyümesi/sıfırlanması.
 - `ImpactDetectorTests`, `DefectClustererTests`, `TelemetryProcessingEngineTests`: Hız-normalize darbe tespiti, `-47,5 m` sensör farkı, sahte darbe eleme ve gerçek Marmaray hattı üzerinde 4 geçişli uçtan uca simülasyon (tünel içi kusurlar dahil).
-
-### Canlı Simülatör Doğrulama Özeti (`docker compose up` + `ds-rail-simulator --hiz 60`)
-
-Orijinal `ds-rail-simulator` ile birden fazla bağımsız rastgele oturumda doğrulanan sonuçlar:
-- **Sıfır API / DB Hatası:** 10.000+ GPS ve 10.000+ RAIL kaydında `0` reddedilen geçerli mesaj, `0` eşzamanlılık/veritabanı hatası.
-- **Saat Senkronizasyonu:** Hem negatif (`-2,48 sn / +25 ppm`) hem pozitif (`+3,63 sn / -48 ppm`) kayma senaryolarında otomatik yüksek güvenli (`~0,98`) yakınsama.
-- **Kusur Doğruluğu (Boğaz Tüneli Dahil):** 12,4 km Boğaz tüneli içindeki kusurlar dahil tüm fiziksel ray kusurlarında ~0,8–14 m iki yönlü tutarlılık, tek seferlik sahte darbelerde 0 sahte pozitif.
-- **Yeniden Başlatma Dayanıklılığı:** `docker compose restart api` sonrasında `12.087 GPS` + `11.605 RAIL` kaydından saat sapması ve 12/12 doğrulanmış kusur eksiksiz geri yüklendi.
-- **Web Arayüzü (`http://localhost:3000`):** Gerçek tarayıcıda **0 konsol hatası**, sıfır REST polling (yalnızca `/hubs/monitoring` WebSocket push), OpenStreetMap harita katmanı, kusur detay ölçüm tablosu, TR/EN geçişi ve JWT operatör oturumu doğrulandı.
 
 ---
 
